@@ -8,6 +8,7 @@ media/*.jpeg
 media/*.png
 media/*.gif
 media/*.webp
+media/playlist.local.json
 
 # 临时文件
 配套工具/导入报告.txt

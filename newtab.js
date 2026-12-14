@@ -588,27 +588,33 @@ video.playsInline = true;
 
 async function loadPlaylist() {
   remoteItems = [];
-  try {
-    const res = await fetch('media/playlist.json', { cache: 'no-store' });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
+  // 先读个人本地清单 playlist.local.json（导入工具生成，不入库、不随扩展分发），
+  // 没有再读随扩展发布的 playlist.json（默认空）
+  for (const name of ['media/playlist.local.json', 'media/playlist.json']) {
+    try {
+      const res = await fetch(name, { cache: 'no-store' });
+      if (!res.ok) continue;
+      const data = await res.json();
 
-    const list = Array.isArray(data.items) ? data.items.filter((it) => it && it.file) : [];
-    remoteItems = list.map((it) => ({
-      key: 'r:' + it.file,
-      kind: 'remote',
-      src: it.file,
-      type: it.type === 'image' ? 'image' : 'video',
-      title: it.title || '',
-      poster: it.poster || ''
-    }));
+      const list = Array.isArray(data.items) ? data.items.filter((it) => it && it.file) : [];
+      if (!list.length && name.endsWith('local.json')) continue;
+      remoteItems = list.map((it) => ({
+        key: 'r:' + it.file,
+        kind: 'remote',
+        src: it.file,
+        type: it.type === 'image' ? 'image' : 'video',
+        title: it.title || '',
+        poster: it.poster || ''
+      }));
 
-    const mins = Number(data.intervalMinutes);
-    if (Number.isFinite(mins) && mins > 0) intervalMs = mins * 60 * 1000;
-    if (data.order === 'random') order = 'random';
-    else if (data.order === 'sequential') order = 'sequential';
-  } catch (err) {
-    remoteItems = [];                             // 读不到清单不影响自己上传的壁纸
+      const mins = Number(data.intervalMinutes);
+      if (Number.isFinite(mins) && mins > 0) intervalMs = mins * 60 * 1000;
+      if (data.order === 'random') order = 'random';
+      else if (data.order === 'sequential') order = 'sequential';
+      break;
+    } catch (err) {
+      /* 下一个清单 */
+    }
   }
 }
 

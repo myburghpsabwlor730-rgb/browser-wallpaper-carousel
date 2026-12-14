@@ -106,7 +106,7 @@
 > 需要本机已安装 Python 3。**只有你下载的 Wallpaper Engine 订阅内容才会被导入，扩展本身不带任何壁纸。**
 
 1. 双击 `配套工具\导入壁纸.bat`
-2. 脚本会自动扫描 Steam 的 Wallpaper Engine 创意工坊目录，把视频类壁纸**硬链接**进 `media\`，场景类壁纸用官方预览图替代，并生成 `media/playlist.json`
+2. 脚本会自动扫描 Steam 的 Wallpaper Engine 创意工坊目录，把视频类壁纸**硬链接**进 `media\`，场景类壁纸用官方预览图替代，并生成 `media/playlist.local.json`（个人本地清单，已加入 `.gitignore`，只在本机生效，不会随仓库或 Release 分发）
 3. 到扩展管理页点 **刷新 ⟳**，重新打开新标签页
 
 也可以手动指定文件夹（传了路径后不再自动扫描 Steam）：
@@ -153,7 +153,8 @@ manifest.json          扩展清单（MV3）
 newtab.html / newtab.js  新标签页：壁纸展示、轮播调度、搜索框
 wallpaper-store.js     本地壁纸库（IndexedDB）
 panel.js / styles.css  壁纸管理面板与样式
-media/playlist.json    内置壁纸清单（默认空）
+media/playlist.json    内置壁纸清单（默认空，随扩展分发）
+media/playlist.local.json  本机个人清单（导入工具生成，不入库、不分发）
 icons/                 扩展图标
 配套工具/              可选的小工具：Wallpaper Engine 导入、图标生成
 docs/screenshots/      README 截图

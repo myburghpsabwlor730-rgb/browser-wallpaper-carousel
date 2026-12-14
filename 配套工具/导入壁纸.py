@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 把 Wallpaper Engine 的壁纸（或任意文件夹里的图片 / 视频）批量导入本扩展，
-在 media/ 下建立硬链接并重写 media/playlist.json。
+在 media/ 下建立硬链接并生成 media/playlist.local.json（个人本地清单，不入库、不随扩展分发）。
 
 用法：
     python 导入壁纸.py                      # 自动扫描本机 Steam 里的 Wallpaper Engine
@@ -250,13 +250,13 @@ def main():
         "order": ORDER,
         "items": items,
     }
-    out = os.path.join(MEDIA, "playlist.json")
+    out = os.path.join(MEDIA, "playlist.local.json")
     with open(out, "w", encoding="utf-8") as f:
         json.dump(playlist, f, ensure_ascii=False, indent=2)
 
     print()
     print(f"共 {len(items)} 项，合计 {total / 1048576:.1f} MB")
-    print(f"轮播间隔：{INTERVAL_MINUTES} 分钟（可在 media/playlist.json 里改 intervalMinutes / order）")
+    print(f"轮播间隔：{INTERVAL_MINUTES} 分钟（可在 media/playlist.local.json 里改 intervalMinutes / order）")
     print(f"清单已写入：{out}")
     if not items:
         print("提示：没有找到可导入的壁纸，清单已置空。")
