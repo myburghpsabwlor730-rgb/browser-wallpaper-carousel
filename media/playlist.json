@@ -1,0 +1,6 @@
+{
+  "_comment": "默认不带任何壁纸。想随扩展内置一批：把文件放进 media/，再在 items 里登记 {file,type,title}；普通用户直接在新标签页右下角齿轮里上传即可（存在浏览器本地，不会被打包进扩展）。type 只有 image / video 两种。",
+  "intervalMinutes": 30,
+  "order": "random",
+  "items": []
+}

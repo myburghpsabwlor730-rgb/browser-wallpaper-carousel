@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "浏览器壁纸轮播 · 新标签页",
+  "version": "2.3.0",
+  "description": "新标签页全屏动态壁纸轮播：可以自己上传图片/视频作为壁纸，和内置清单一起按设定的间隔换着播；居中带一个搜索框。",
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "permissions": [
+    "search",
+    "unlimitedStorage"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "offline_enabled": true,
+  "minimum_chrome_version": "88"
+}

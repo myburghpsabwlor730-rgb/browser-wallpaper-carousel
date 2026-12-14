@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>新标签页</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- 壁纸层：视频 / 图片各一层，轮播「上传的壁纸 + media/playlist.json」；object-fit: cover 铺满、不变形 -->
+  <video id="bgVideo" class="bg" autoplay muted loop playsinline preload="auto"
+         disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"></video>
+  <img id="bgImage" class="bg" alt="" decoding="async" aria-hidden="true">
+
+  <!-- 搜索框：半透明玻璃样式，回车用浏览器自己的默认搜索引擎搜索；输入网址则直接打开网址 -->
+  <form id="searchForm" class="search" action="https://www.bing.com/search" method="get"
+        autocomplete="off" role="search">
+    <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="10.5" cy="10.5" r="6.5"></circle>
+      <path d="M15.5 15.5L20.5 20.5"></path>
+    </svg>
+    <input id="q" class="search-input" type="text" name="q"
+           placeholder="搜索，或输入网址" aria-label="搜索"
+           autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" autofocus>
+    <button class="search-go" type="submit" aria-label="搜索" title="搜索（回车）">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"></path></svg>
+    </button>
+  </form>
+
+  <!-- 兜底用：只有自动播放被拦截或壁纸加载失败时才会出现，正常情况下永远 hidden -->
+  <div id="hint" class="hint" role="status" hidden>
+    <span id="hintText">点击任意位置开始播放</span>
+  </div>
+
+  <!-- 右下角：壁纸管理入口 -->
+  <button id="openPanel" class="gear" type="button" title="壁纸管理（Ctrl+,）" aria-label="壁纸管理">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="3"></circle>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+    </svg>
+  </button>
+
+  <!-- 拖文件进来时盖在最上层的提示（pointer-events:none，不挡拖拽事件） -->
+  <div id="dropVeil" class="drop-veil" hidden>
+    <div class="drop-veil-inner">松手，加入壁纸</div>
+  </div>
+
+  <!-- 壁纸管理面板 -->
+  <div id="wpPanel" class="wp-panel" hidden>
+    <div class="wp-backdrop" data-close></div>
+    <section class="wp-card" role="dialog" aria-modal="true" aria-labelledby="wpTitle">
+      <header class="wp-head">
+        <h1 id="wpTitle">壁纸管理</h1>
+        <span id="wpStat" class="wp-stat"></span>
+        <button class="wp-x" type="button" data-close aria-label="关闭">✕</button>
+      </header>
+
+      <div class="wp-body">
+        <div id="wpDrop" class="wp-drop" tabindex="0" role="button"
+             aria-label="选择图片或视频作为壁纸">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 16V4M7 9l5-5 5 5"></path>
+            <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path>
+          </svg>
+          <p class="wp-drop-title">把图片 / 视频拖到这里</p>
+          <p class="wp-drop-sub">或 <span class="wp-link">点这里选文件</span>，也可以直接 Ctrl+V 粘贴</p>
+          <p class="wp-drop-note">支持 jpg / png / gif / webp / mp4 / webm / mov · 存在浏览器本地，不会联网上传</p>
+        </div>
+        <input id="wpFileInput" type="file" accept="image/*,video/*,.mp4,.webm,.mov,.m4v,.gif" multiple hidden>
+
+        <div class="wp-list-head">
+          <span>我的壁纸 <b id="wpCount">0</b> 张</span>
+          <span id="wpUsage" class="wp-usage"></span>
+        </div>
+        <div id="wpList" class="wp-list"></div>
+      </div>
+
+      <footer class="wp-foot">
+        <label class="wp-field">每
+          <input id="wpInterval" type="number" min="1" max="1440" step="1" value="30" inputmode="numeric"> 分钟换一张
+        </label>
+        <label class="wp-field">顺序
+          <select id="wpOrder">
+            <option value="sequential">按顺序</option>
+            <option value="random">随机</option>
+          </select>
+        </label>
+        <span class="wp-foot-gap"></span>
+        <button id="wpRefresh" type="button" class="wp-btn">立即换一张</button>
+        <button id="wpClear" type="button" class="wp-btn wp-danger">清空</button>
+      </footer>
+    </section>
+  </div>
+
+  <!-- 轻提示 -->
+  <div id="wpToast" class="wp-toast" role="status" hidden></div>
+
+  <script src="wallpaper-store.js"></script>
+  <script src="panel.js"></script>
+  <script src="newtab.js"></script>
+</body>
+</html>

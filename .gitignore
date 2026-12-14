@@ -1,0 +1,15 @@
+# 个人内置壁纸（体积大，默认不入库）
+media/*.mp4
+media/*.webm
+media/*.mov
+media/*.mkv
+media/*.jpg
+media/*.jpeg
+media/*.png
+media/*.gif
+media/*.webp
+
+# 临时文件
+配套工具/导入报告.txt
+配套工具/__pycache__/
+_备份*/
